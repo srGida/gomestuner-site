@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Prongs and U-base -->
+  <path d="M 32,15 L 32,55 A 18,18 0 0,0 68,55 L 68,15" fill="none" stroke="#D9C3A9" stroke-width="12" stroke-linecap="round" />
+  
+  <!-- Stem -->
+  <line x1="50" y1="73" x2="50" y2="92" stroke="#D9C3A9" stroke-width="12" stroke-linecap="round" />
+</svg>

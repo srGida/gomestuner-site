@@ -1,0 +1,252 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+:root {
+  /* Cores - Gomes Tuner */
+  --color-ebony: #121212; /* Preto profundo do acabamento */
+  --color-ebony-light: #1e1e1e;
+  --color-ivory: #FDFCF0; /* Branco marfim clássico de tecla */
+  --color-mahogany: #4a2511; /* Madeira mogno */
+  --color-mahogany-light: #6e391b;
+  --color-bronze: #c5a059; /* Dourado/Latão das cordas */
+  --color-bronze-light: #dfba6c;
+  
+  --font-serif: 'Playfair Display', serif;
+  --font-sans: 'Inter', sans-serif;
+  
+  --transition-smooth: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-ebony);
+  color: var(--color-ivory);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: var(--font-sans);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Utils */
+.btn-primary {
+  background-color: var(--color-bronze);
+  color: var(--color-ebony);
+  padding: 12px 28px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: var(--transition-smooth);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-bronze-light);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(197, 160, 89, 0.3);
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(30, 30, 30, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Animations section */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+/* ── Full Page Scroll ─────────────────────────────────────── */
+.fp-section {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  will-change: opacity, transform;
+}
+
+.fp-hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.fp-active {
+  opacity: 1;
+}
+
+/* Scrolling down: new section enters from below, old exits upward */
+.fp-entering--down {
+  animation: fpEnterDown var(--fp-dur, 0.7s) cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+.fp-exiting--down {
+  animation: fpExitDown var(--fp-dur, 0.7s) cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  pointer-events: none;
+}
+
+/* Scrolling up: new section enters from above, old exits downward */
+.fp-entering--up {
+  animation: fpEnterUp var(--fp-dur, 0.7s) cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+.fp-exiting--up {
+  animation: fpExitUp var(--fp-dur, 0.7s) cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  pointer-events: none;
+}
+
+@keyframes fpEnterDown {
+  from { opacity: 0; transform: translateY(55px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fpExitDown {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-55px); }
+}
+@keyframes fpEnterUp {
+  from { opacity: 0; transform: translateY(-55px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fpExitUp {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(55px); }
+}
+
+/* Navigation dots */
+.fp-dots {
+  position: fixed;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.fp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(253, 252, 240, 0.2);
+  border: 1px solid rgba(253, 252, 240, 0.35);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+  display: block;
+}
+
+.fp-dot:hover {
+  background: rgba(197, 160, 89, 0.5);
+  border-color: var(--color-bronze);
+}
+
+.fp-dot--active {
+  background: var(--color-bronze);
+  border-color: var(--color-bronze);
+  transform: scale(1.5);
+}
+
+/* Hero scroll hint bounce */
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* Responsividade de visibilidade */
+.mobile-only {
+  display: none !important;
+}
+.desktop-only {
+  display: flex !important;
+}
+
+@media (max-width: 768px) {
+  .fp-dots { right: 10px; }
+  .fp-dot  { width: 6px; height: 6px; }
+
+  .mobile-only {
+    display: block !important;
+  }
+  .desktop-only {
+    display: none !important;
+  }
+
+  /* Grid de Serviços no Mobile */
+  .services-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+  .service-card {
+    padding: 12px !important;
+  }
+  .service-card h3 {
+    font-size: 0.95rem !important;
+    margin-bottom: 5px !important;
+  }
+  .service-card-desc {
+    display: none; /* Esconde a descrição no mobile para não espremer num grid 2x2 */
+  }
+  .service-card-cta {
+    font-size: 0.75rem !important;
+    margin-top: 5px !important;
+  }
+}
+
+.btn-instagram {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.btn-instagram:hover, .btn-instagram:active {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  border-color: transparent;
+  transform: translateY(-2px);
+}
