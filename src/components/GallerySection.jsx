@@ -43,6 +43,8 @@ const GALLERY_IMAGES = [
   '/gallery/main/034.jpeg'
 ];
 
+const GALLERY_SECTION_INDEX = 2; // posição da galeria em HomePage.jsx
+
 const GallerySection = () => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [ref, isIntersecting] = useIntersectionObserver({ threshold: 0.1 });
@@ -62,32 +64,55 @@ const GallerySection = () => {
     const stepWidth = 320;
     const closestIndex = Math.round(container.scrollLeft / stepWidth);
 
-    let nextIndex = direction === 'left' ? closestIndex - 1 : closestIndex + 1;
-    
-    if (nextIndex < 0) {
-      nextIndex = items.length - 1;
-    }
-    if (nextIndex >= items.length) {
-      nextIndex = 0;
-    }
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    const noFim = container.scrollLeft >= maxScroll - 5;
+    const noInicio = container.scrollLeft <= 5;
 
-    const targetScrollLeft = nextIndex * stepWidth;
+    // Loop: do fim volta ao começo e vice-versa. Usa os limites reais da rolagem, porque
+    // as últimas fotos não conseguem chegar à esquerda (não há fotos depois delas).
+    let targetScrollLeft;
+    if (direction === 'right' && noFim) {
+      targetScrollLeft = 0;
+    } else if (direction === 'left' && noInicio) {
+      targetScrollLeft = maxScroll;
+    } else {
+      const nextIndex = direction === 'left' ? closestIndex - 1 : closestIndex + 1;
+      targetScrollLeft = Math.min(Math.max(nextIndex * stepWidth, 0), maxScroll);
+    }
     container.scrollTo({
       left: targetScrollLeft,
       behavior: 'smooth'
     });
   }, [selectedImage]);
 
+  // A galeria é a seção 2 da HomePage (Início, Serviços, Portfólio…). No computador todas as seções
+  // ficam montadas umas sobre as outras, então o IntersectionObserver sozinho acha que ela está na
+  // tela e o carrossel andava enquanto o visitante ainda estava no Início. Por isso também ouvimos
+  // o aviso de seção (sectionChange), que funciona no computador e no celular.
+  const [isSecaoAtual, setIsSecaoAtual] = useState(false);
+  useEffect(() => {
+    const handleSectionChange = (e) => {
+      const ativa = e.detail?.index === GALLERY_SECTION_INDEX;
+      setIsSecaoAtual(ativa);
+      // Ao entrar na galeria, começa sempre da primeira foto
+      if (ativa && carouselRef.current) {
+        carouselRef.current.scrollTo({ left: 0, behavior: 'auto' });
+      }
+    };
+    window.addEventListener('sectionChange', handleSectionChange);
+    return () => window.removeEventListener('sectionChange', handleSectionChange);
+  }, []);
+
   useEffect(() => {
     // Só roda o carrossel automático se o Lightbox estiver fechado E o usuário estiver vendo a seção
-    if (selectedImage || !isIntersecting) return;
+    if (selectedImage || !isIntersecting || !isSecaoAtual) return;
     
     const interval = setInterval(() => {
       scrollCarousel('right', true);
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [selectedImage, isIntersecting, scrollCarousel]);
+  }, [selectedImage, isIntersecting, isSecaoAtual, scrollCarousel]);
 
   const currentImageIndex = activeImages.indexOf(selectedImage);
 
@@ -362,14 +387,17 @@ const styles = {
     overflowX: 'auto',
     scrollSnapType: 'x mandatory',
     gap: '20px',
-    padding: '20px 50vw 40px 20px', // Pega espaço extra pra scroll livre
+    // Fotos alinhadas pelo INÍCIO: a 1ª foto abre inteira na esquerda (com 'center' o navegador
+    // puxava a rolagem para centralizar a 2ª e cortava a 1ª). Passo de 320px = foto 300 + gap 20.
+    padding: '20px 20px 40px 20px',
+    scrollPaddingLeft: '20px',
     scrollBehavior: 'smooth',
   },
   carouselItem: {
     flex: '0 0 auto',
     width: '300px',
     height: '400px',
-    scrollSnapAlign: 'center',
+    scrollSnapAlign: 'start',
     borderRadius: '12px',
     overflow: 'hidden',
   },
